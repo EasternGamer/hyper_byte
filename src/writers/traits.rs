@@ -119,7 +119,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_u16_ne(&mut self, value: u16) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `u32` in native-endian order<br/>
@@ -144,7 +144,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_u32_ne(&mut self, value: u32) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `u64` in native-endian order<br/>
@@ -169,7 +169,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_u64_ne(&mut self, value: u64) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `u128` in native-endian order<br/>
@@ -194,7 +194,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_u128_ne(&mut self, value: u128) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `usize` in native-endian order<br/>
@@ -219,7 +219,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_usize_ne(&mut self, value: usize) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing an `i8` in native-endian order<br/>
@@ -269,7 +269,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_i16_ne(&mut self, value: i16) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `i32` in native-endian order<br/>
@@ -294,7 +294,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_i32_ne(&mut self, value: i32) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `i64` in native-endian order<br/>
@@ -319,7 +319,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_i64_ne(&mut self, value: i64) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `i128` in native-endian order<br/>
@@ -344,7 +344,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_i128_ne(&mut self, value: i128) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `isize` in native-endian order<br/>
@@ -369,7 +369,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_isize_ne(&mut self, value: isize) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     #[cfg(feature = "half")]
@@ -396,7 +396,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_f16_ne(&mut self, value: f16) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `f32` in native-endian order<br/>
@@ -421,7 +421,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_f32_ne(&mut self, value: f32) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a `f64` in native-endian order<br/>
@@ -446,7 +446,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     /// ```
     #[inline(always)]
     fn write_f64_ne(&mut self, value: f64) {
-        self.as_mut_vec().extend(value.to_le_bytes())
+        self.as_mut_vec().extend(value.to_ne_bytes())
     }
 
     /// For writing a set of native-endian bytes into native-endian order<br/>
@@ -472,6 +472,25 @@ pub trait NativeEndianByteWriter: ByteWriter {
     #[inline(always)]
     fn write_bytes_ne(&mut self, value: &[u8]) {
         self.as_mut_vec().extend(value)
+    }
+
+    /// Writes a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
+    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in native-endian byte order.
+    #[inline(always)]
+    fn write_shape_ne<T: crate::shape::Shape>(&mut self, value: &T)
+    where
+        Self: Sized,
+    {
+        self.as_mut_vec().extend_from_slice(crate::shape::as_bytes(value))
+    }
+
+    /// Writes a slice of [`Shape`](crate::shape::Shape)s in native-endian byte order.
+    #[inline(always)]
+    fn write_shapes_ne<T: crate::shape::Shape>(&mut self, values: &[T])
+    where
+        Self: Sized,
+    {
+        self.as_mut_vec().extend_from_slice(crate::shape::slice_as_bytes(values))
     }
 }
 
@@ -878,6 +897,25 @@ pub trait LittleEndianByteWriter: ByteWriter {
     fn write_bytes_le(&mut self, value: &[u8]) {
         self.as_mut_vec().extend(value.iter().map(|x| x.to_le()))
     }
+
+    /// Writes a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
+    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in little-endian byte order.
+    #[inline(always)]
+    fn write_shape_le<T: crate::shape::Shape>(&mut self, value: &T)
+    where
+        Self: Sized,
+    {
+        crate::shape::put_le(self.as_mut_vec(), value)
+    }
+
+    /// Writes a slice of [`Shape`](crate::shape::Shape)s in little-endian byte order.
+    #[inline(always)]
+    fn write_shapes_le<T: crate::shape::Shape>(&mut self, values: &[T])
+    where
+        Self: Sized,
+    {
+        crate::shape::put_all_le(self.as_mut_vec(), values)
+    }
 }
 
 pub trait BigEndianByteWriter: ByteWriter {
@@ -1282,5 +1320,24 @@ pub trait BigEndianByteWriter: ByteWriter {
     #[inline(always)]
     fn write_bytes_be(&mut self, value: &[u8]) {
         self.as_mut_vec().extend(value.iter().map(|x| x.to_be()))
+    }
+
+    /// Writes a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
+    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in big-endian byte order.
+    #[inline(always)]
+    fn write_shape_be<T: crate::shape::Shape>(&mut self, value: &T)
+    where
+        Self: Sized,
+    {
+        crate::shape::put_be(self.as_mut_vec(), value)
+    }
+
+    /// Writes a slice of [`Shape`](crate::shape::Shape)s in big-endian byte order.
+    #[inline(always)]
+    fn write_shapes_be<T: crate::shape::Shape>(&mut self, values: &[T])
+    where
+        Self: Sized,
+    {
+        crate::shape::put_all_be(self.as_mut_vec(), values)
     }
 }

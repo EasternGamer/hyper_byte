@@ -10,6 +10,15 @@ pub mod writer;
 pub mod writers;
 pub mod hyper_stream;
 pub mod extensions;
+pub mod shape;
+
+pub use shape::Shape;
+/// Makes a struct a [`Shape`]: see [`hyper_byte_derive::shape`]. Needs the `derive` feature.
+#[cfg(feature = "derive")]
+pub use hyper_byte_derive::shape;
+
+// Lets `#[shape]`, which names `::hyper_byte`, be used inside this crate too.
+extern crate self as hyper_byte;
 
 #[cfg(feature = "half")]
 use half::f16;
@@ -1640,7 +1649,8 @@ pub unsafe fn read_f64_ne(bytes: &[u8]) -> f64 {
     unsafe { f64::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 8])) }
 }
 
-#[cfg(test)]
+// These cover f16 throughout, so they need the `half` feature: `cargo test --all-features`.
+#[cfg(all(test, feature = "half"))]
 mod tests {
     use alloc::vec;
     use alloc::vec::Vec;
@@ -2611,5 +2621,56 @@ mod tests {
             parsed_struct, my_struct,
             "Converting using Native Endian Reader"
         );
+    }
+
+    #[test]
+    #[should_panic]
+    fn skip_n_past_the_end_panics_even_for_huge_counts() {
+        // A count above isize::MAX used to wrap negative in the bounds check
+        // and move the slice pointer out of bounds.
+        let bytes = [1u8, 2, 3, 4];
+        let mut reader = FastByteReader::new(&bytes);
+        reader.skip_n(usize::MAX);
+    }
+
+    #[test]
+    fn skip_n_to_the_end_then_reading_panics() {
+        let bytes = [1u8, 2, 3, 4];
+        let mut reader = FastByteReader::new(&bytes);
+        reader.skip_n(4);
+        assert!(reader.byte_array().is_empty());
+        #[cfg(feature = "std")]
+        assert!(std::panic::catch_unwind(move || reader.read_u8_le()).is_err());
+    }
+
+    #[test]
+    fn native_endian_writers_write_native_order() {
+        let mut writer = FastByteWriter::default();
+        writer.write_u32_ne(0x0102_0304);
+        writer.write_i64_ne(-2);
+        writer.write_f64_ne(1.5);
+        let mut expected = Vec::new();
+        expected.extend(0x0102_0304u32.to_ne_bytes());
+        expected.extend((-2i64).to_ne_bytes());
+        expected.extend(1.5f64.to_ne_bytes());
+        assert_eq!(writer.as_slice(), &expected[..]);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn read_into_exact_appends_or_leaves_the_buffer_alone() {
+        use crate::extensions::tcp_extensions::HyperReadExactExt;
+        let mut writer = FastByteWriter::default();
+        writer.write_u8_le(9);
+        let mut source: &[u8] = &[1, 2, 3];
+        source.read_into_exact(&mut writer, 2).unwrap();
+        assert_eq!(writer.as_slice(), &[9, 1, 2]);
+        // Short read: error, buffer unchanged.
+        assert!(source.read_into_exact(&mut writer, 5).is_err());
+        assert_eq!(writer.as_slice(), &[9, 1, 2]);
+        // An impossible size is an error, not an abort.
+        let err = source.read_into_exact(&mut writer, usize::MAX).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::OutOfMemory);
+        assert_eq!(writer.as_slice(), &[9, 1, 2]);
     }
 }

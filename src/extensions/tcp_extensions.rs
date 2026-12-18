@@ -1,77 +1,57 @@
 #![cfg(feature = "std")]
-use std::io::Read;
-use std::mem::MaybeUninit;
-
+use std::io::{Error, ErrorKind, Read};
+use std::vec::Vec;
 
 use crate::writers::traits::ByteWriter;
 #[cfg(feature = "tokio")]
 use tokio::io::AsyncReadExt;
 
-
-
-// Taken from nightly, to avoid nightly requirements
+/// Grows `inner` by `amount` zeroed bytes and returns the old length.
+/// The bytes are zeroed because a reader may read the buffer it is given:
+/// handing it uninitialised memory as `&mut [u8]` is undefined behaviour.
+/// Fails instead of aborting when `amount` can't be allocated.
 #[inline(always)]
-const unsafe fn assume_init_mut<T>(array: &mut [MaybeUninit<T>]) -> &mut [T] {
-    // SAFETY: similar to safety notes for `slice_get_ref`, but we have a
-    // mutable reference which is also guaranteed to be valid for writes.
-    unsafe { &mut *(array as *mut [MaybeUninit<T>] as *mut [T]) }
+fn grow(inner: &mut Vec<u8>, amount: usize) -> Result<usize, Error> {
+    inner.try_reserve(amount).map_err(|e| Error::new(ErrorKind::OutOfMemory, e))?;
+    let old_length = inner.len();
+    inner.resize(old_length + amount, 0);
+    Ok(old_length)
 }
 
-
 pub trait HyperReadExactExt {
-    fn read_into_exact<T: ByteWriter>(
-        &mut self,
-        buffer: &mut T,
-        amount: usize,
-    ) -> Result<(), std::io::Error>;
+    /// Reads exactly `amount` bytes onto the end of `buffer`.
+    /// On error the buffer is left as it was.
+    fn read_into_exact<T: ByteWriter>(&mut self, buffer: &mut T, amount: usize) -> Result<(), Error>;
 }
 
 impl<R: Read> HyperReadExactExt for R {
-    fn read_into_exact<T: ByteWriter>(
-        &mut self,
-        buffer: &mut T,
-        amount: usize,
-    ) -> Result<(), std::io::Error> {
+    fn read_into_exact<T: ByteWriter>(&mut self, buffer: &mut T, amount: usize) -> Result<(), Error> {
         let inner = buffer.as_mut_vec();
-        inner.reserve(amount);
-
-        let old_length = inner.len();
-        let reading_slice = unsafe { assume_init_mut(&mut inner.spare_capacity_mut()[..amount]) };
-
-        self.read_exact(reading_slice)?;
-
-        let new_length = amount + old_length;
-        unsafe { inner.set_len(new_length) }
-        Ok(())
+        let old_length = grow(inner, amount)?;
+        let result = self.read_exact(&mut inner[old_length..]);
+        if result.is_err() {
+            inner.truncate(old_length);
+        }
+        result
     }
 }
 
 #[cfg(feature = "tokio")]
 pub trait AsyncHyperReadExactExt {
-    async fn read_into_exact<T: ByteWriter>(
-        &mut self,
-        buffer: &mut T,
-        amount: usize,
-    ) -> Result<usize, std::io::Error>;
+    /// Reads exactly `amount` bytes onto the end of `buffer`.
+    /// On error the buffer is left as it was.
+    async fn read_into_exact<T: ByteWriter>(&mut self, buffer: &mut T, amount: usize) -> Result<usize, Error>;
 }
 
 #[cfg(feature = "tokio")]
 impl<R: AsyncReadExt + Unpin> AsyncHyperReadExactExt for R {
-    async fn read_into_exact<T: ByteWriter>(
-        &mut self,
-        buffer: &mut T,
-        amount: usize,
-    ) -> Result<usize, std::io::Error> {
+    async fn read_into_exact<T: ByteWriter>(&mut self, buffer: &mut T, amount: usize) -> Result<usize, Error> {
         let inner = buffer.as_mut_vec();
-        inner.reserve(amount);
-
-        let length = inner.len();
-        let reading_slice = unsafe { assume_init_mut(&mut inner.spare_capacity_mut()[..amount]) };
-
-        let size_read = self.read_exact(reading_slice).await?;
-
-        let new_length = length + size_read;
-        unsafe { inner.set_len(new_length) };
-        Ok(size_read)
+        let old_length = grow(inner, amount)?;
+        let result = self.read_exact(&mut inner[old_length..]).await;
+        if result.is_err() {
+            inner.truncate(old_length);
+        }
+        result
     }
 }

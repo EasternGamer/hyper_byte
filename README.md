@@ -66,7 +66,7 @@ For writer traits it is:
 - [BigEndianByteWriter](src/writers/traits.rs#L883-L1286)
 - For writer implementations, there is [FastByteWriter](src/writer.rs#L4-L72), [NetworkWriter](src/writer.rs#L74-L140), [LittleWriter](src/writer.rs#L142-L208), and [NativeWriter](src/writer.rs#L210-L276)
 
-For a combined experience, reading and writing, look to [NetworkStream](src/hyper-stream.rs#L10-L47), [LittleEndianStream](src/hyper-stream.rs#L49-L86),  [NativeStream](src/hyper-stream.rs#L88-L125), and [HyperStream](src/hyper-stream.rs#L127-L168).
+For a combined experience, reading and writing, look to [NetworkStream](src/hyper_stream.rs#L10-L47), [LittleEndianStream](src/hyper_stream.rs#L49-L86),  [NativeStream](src/hyper_stream.rs#L88-L125), and [HyperStream](src/hyper_stream.rs#L127-L168).
 
 You might be wondering... why does FastByteReader and FastByteWriter exist? Well, it is to enable cursed functionality such as switching between different endianness.
 At the heart of it, all these implementations are incredibly simple to re-implement in your own structs, you can even do a hybrid reader/writer.
@@ -227,6 +227,53 @@ impl MyTestStruct {
     }
 }
 ```
+### Known Shapes (safe transmute)
+When the layout of the data is known up front, read it as a whole value instead of field by field.
+A *shape* is a type that is nothing but its bytes: every integer and float, arrays of shapes, and structs marked `#[shape]` (with the `derive` feature) or declared with `shape_struct!` (no extra dependencies).
+Both lay the struct out as written (`#[repr(C)]`) and refuses, at compile time, any struct with padding or with a field that isn't a shape (a `bool`, a reference, an enum...).
+Reading one is a length check and a copy; viewing one in place is a length and alignment check and no copy at all.
+If the bytes don't match the shape, it panics, just like the readers.
+```rust
+use hyper_byte::reader::FastByteReader;
+use hyper_byte::readers::traits::LittleEndianByteReader;
+use hyper_byte::writer::FastByteWriter;
+use hyper_byte::writers::traits::LittleEndianByteWriter;
+use hyper_byte::shape;
+
+#[shape] // hyper_byte = { version = "0.8", features = ["derive"] }
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Header {
+    pub magic: [u8; 4],
+    pub version: u16,
+    pub flags: u16,
+    pub length: u32,
+}
+
+let header = Header { magic: *b"HYPR", version: 1, flags: 0, length: 3 };
+let mut writer = FastByteWriter::new();
+writer.write_shape_le(&header);
+writer.write_shapes_le(&[1.0f32, 2.0, 3.0]);
+
+// A whole struct in one read, and a vector in another.
+let mut reader = FastByteReader::new(&writer);
+assert_eq!(reader.read_shape_le::<Header>(), header);
+assert_eq!(reader.read_shapes_le::<f32>(3), vec![1.0, 2.0, 3.0]);
+
+// Or straight from a byte slice that must be exactly one Header.
+assert_eq!(shape::read_le::<Header>(&writer[..12]), header);
+```
+| | One value | Many values |
+|---|---|---|
+| Copy out, any alignment, any byte order | `shape::read`/`read_le`/`read_be` | `shape::read_vec`/`read_vec_le`/`read_vec_be` |
+| From a reader, advancing | `read_shape_ne`/`_le`/`_be` | `read_shapes_ne`/`_le`/`_be` |
+| No copy, native order, must be aligned | `shape::view`, `FastByteReader::view_shape` | `shape::view_slice`, `FastByteReader::view_shapes` |
+| To bytes | `shape::as_bytes`, `write_shape_*` | `shape::slice_as_bytes`, `write_shapes_*` |
+
+On a 16-byte struct, `read_shape_le` compiles to 19 instructions on x86-64, against 102 for the same struct read field by field.
+A struct of only bytes, or one marked `#[repr(packed)]`, has an alignment of 1, so it can always be viewed in place.
+
+`#[shape]` also takes tuple structs and generic structs (`Pair<T>` is a shape for every shape `T` that leaves no padding). Without the `derive` feature, `shape_struct! { ... }` wraps a plain named-field struct the same way, with no dependencies.
+
 ### Unsafe Functions
 This is for if you have an even faster way of doing these operations, or want to use these functions standalone in someway. It is quite literally 1-2 instructions. It is 1 instruction using native-endian.
 ```rust

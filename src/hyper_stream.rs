@@ -19,10 +19,14 @@ impl NetworkStream {
 }
 
 impl ByteReader for NetworkStream {
+    #[inline(always)]
     fn byte_array(&mut self) -> &[u8] {
-        &self.src[self.index..]
+        // An index past the end (the vector was truncated through as_mut_vec)
+        // reads as no bytes left, so the read that follows panics as too short.
+        self.src.get(self.index..).unwrap_or_default()
     }
 
+    #[inline(always)]
     unsafe fn advance(&mut self, advancement: usize, _: usize) {
         self.index += advancement;
     }
@@ -31,14 +35,17 @@ impl ByteReader for NetworkStream {
 impl BigEndianByteReader for NetworkStream {}
 
 impl ByteWriter for NetworkStream {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.src
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         &self.src
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         &mut self.src
     }
@@ -58,10 +65,14 @@ impl LittleStream {
 }
 
 impl ByteReader for LittleStream {
+    #[inline(always)]
     fn byte_array(&mut self) -> &[u8] {
-        &self.src[self.index..]
+        // An index past the end (the vector was truncated through as_mut_vec)
+        // reads as no bytes left, so the read that follows panics as too short.
+        self.src.get(self.index..).unwrap_or_default()
     }
 
+    #[inline(always)]
     unsafe fn advance(&mut self, advancement: usize, _: usize) {
         self.index += advancement;
     }
@@ -70,14 +81,17 @@ impl ByteReader for LittleStream {
 impl LittleEndianByteReader for LittleStream {}
 
 impl ByteWriter for LittleStream {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.src
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         &self.src
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         &mut self.src
     }
@@ -97,10 +111,14 @@ impl NativeStream {
 }
 
 impl ByteReader for NativeStream {
+    #[inline(always)]
     fn byte_array(&mut self) -> &[u8] {
-        &self.src[self.index..]
+        // An index past the end (the vector was truncated through as_mut_vec)
+        // reads as no bytes left, so the read that follows panics as too short.
+        self.src.get(self.index..).unwrap_or_default()
     }
 
+    #[inline(always)]
     unsafe fn advance(&mut self, advancement: usize, _: usize) {
         self.index += advancement;
     }
@@ -109,14 +127,17 @@ impl ByteReader for NativeStream {
 impl NativeEndianByteReader for NativeStream {}
 
 impl ByteWriter for NativeStream {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.src
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         &self.src
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         &mut self.src
     }
@@ -136,10 +157,14 @@ impl HyperStream {
 }
 
 impl ByteReader for HyperStream {
+    #[inline(always)]
     fn byte_array(&mut self) -> &[u8] {
-        &self.src[self.index..]
+        // An index past the end (the vector was truncated through as_mut_vec)
+        // reads as no bytes left, so the read that follows panics as too short.
+        self.src.get(self.index..).unwrap_or_default()
     }
 
+    #[inline(always)]
     unsafe fn advance(&mut self, advancement: usize, _: usize) {
         self.index += advancement;
     }
@@ -150,14 +175,17 @@ impl LittleEndianByteReader for HyperStream {}
 impl NativeEndianByteReader for HyperStream {}
 
 impl ByteWriter for HyperStream {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.src
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         &self.src
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         &mut self.src
     }

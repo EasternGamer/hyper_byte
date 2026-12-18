@@ -126,11 +126,10 @@ pub trait ByteReader {
     #[inline(always)]
     fn skip_n(&mut self, byte_size: usize) {
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
-                self.advance(byte_size, new_length as usize);
+                self.advance(byte_size, new_length);
             }
         } else {
             panic!("Attempted to skip bytes of an array without space in the array.");
@@ -145,12 +144,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_u8_ne(&mut self) -> u8 {
         let byte_size_needed = size_of::<u8>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u8_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -164,12 +162,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_u16_ne(&mut self) -> u16 {
         let byte_size_needed = size_of::<u16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u16_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -183,12 +180,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_u32_ne(&mut self) -> u32 {
         let byte_size_needed = size_of::<u32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u32_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -202,12 +198,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_u64_ne(&mut self) -> u64 {
         let byte_size_needed = size_of::<u64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u64_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -221,12 +216,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_u128_ne(&mut self) -> u128 {
         let byte_size_needed = size_of::<u128>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u128_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -240,12 +234,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_usize_ne(&mut self) -> usize {
         let byte_size_needed = size_of::<usize>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_usize_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -259,12 +252,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_i8_ne(&mut self) -> i8 {
         let byte_size_needed = size_of::<i8>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i8_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -278,12 +270,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_i16_ne(&mut self) -> i16 {
         let byte_size_needed = size_of::<i16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i16_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -297,12 +288,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_i32_ne(&mut self) -> i32 {
         let byte_size_needed = size_of::<i32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i32_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -316,12 +306,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_i64_ne(&mut self) -> i64 {
         let byte_size_needed = size_of::<i64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i64_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -335,12 +324,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_i128_ne(&mut self) -> i128 {
         let byte_size_needed = size_of::<i128>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i128_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -354,12 +342,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_isize_ne(&mut self) -> isize {
         let byte_size_needed = size_of::<isize>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_isize_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -374,12 +361,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_f16_ne(&mut self) -> f16 {
         let byte_size_needed = size_of::<f16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f16_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -393,12 +379,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_f32_ne(&mut self) -> f32 {
         let byte_size_needed = size_of::<f32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f32_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -412,12 +397,11 @@ pub trait NativeEndianByteReader: ByteReader {
     fn read_f64_ne(&mut self) -> f64 {
         let byte_size_needed = size_of::<f64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f64_ne(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -430,17 +414,41 @@ pub trait NativeEndianByteReader: ByteReader {
     #[inline(always)]
     fn read_n_ne(&mut self, byte_size: usize) -> Vec<u8> {
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let bytes: Vec<u8> = byte_array[..byte_size].to_vec();
-                self.advance(byte_size, new_length as usize);
+                self.advance(byte_size, new_length);
                 bytes
             }
         } else {
             panic!("Attempted to read custom number bytes of an array without space in the array.");
         }
+    }
+
+    /// Reads a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
+    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in native-endian byte order, advancing past it.
+    /// The bytes may have any alignment.<br/>
+    /// Panics if there is not enough space
+    #[inline(always)]
+    #[track_caller]
+    fn read_shape_ne<T: crate::shape::Shape>(&mut self) -> T
+    where
+        Self: Sized,
+    {
+        crate::shape::take(self)
+    }
+
+    /// Reads `count` [`Shape`](crate::shape::Shape)s in native-endian byte order into a vector,
+    /// advancing past them.<br/>
+    /// Panics if there is not enough space
+    #[inline(always)]
+    #[track_caller]
+    fn read_shapes_ne<T: crate::shape::Shape>(&mut self, count: usize) -> Vec<T>
+    where
+        Self: Sized,
+    {
+        crate::shape::take_vec(self, count)
     }
 }
 
@@ -451,12 +459,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_u8_le(&mut self) -> u8 {
         let byte_size_needed = size_of::<u8>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u8_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -470,12 +477,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_u16_le(&mut self) -> u16 {
         let byte_size_needed = size_of::<u16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u16_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -489,12 +495,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_u32_le(&mut self) -> u32 {
         let byte_size_needed = size_of::<u32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u32_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -508,12 +513,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_u64_le(&mut self) -> u64 {
         let byte_size_needed = size_of::<u64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u64_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -527,12 +531,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_u128_le(&mut self) -> u128 {
         let byte_size_needed = size_of::<u128>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u128_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -546,12 +549,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_usize_le(&mut self) -> usize {
         let byte_size_needed = size_of::<usize>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_usize_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -565,12 +567,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_i8_le(&mut self) -> i8 {
         let byte_size_needed = size_of::<i8>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i8_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -584,12 +585,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_i16_le(&mut self) -> i16 {
         let byte_size_needed = size_of::<i16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i16_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -603,12 +603,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_i32_le(&mut self) -> i32 {
         let byte_size_needed = size_of::<i32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i32_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -622,12 +621,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_i64_le(&mut self) -> i64 {
         let byte_size_needed = size_of::<i64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i64_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -641,12 +639,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_i128_le(&mut self) -> i128 {
         let byte_size_needed = size_of::<i128>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i128_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -660,12 +657,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_isize_le(&mut self) -> isize {
         let byte_size_needed = size_of::<isize>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_isize_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -680,12 +676,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_f16_le(&mut self) -> f16 {
         let byte_size_needed = size_of::<f16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f16_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -699,12 +694,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_f32_le(&mut self) -> f32 {
         let byte_size_needed = size_of::<f32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f32_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -718,12 +712,11 @@ pub trait LittleEndianByteReader: ByteReader {
     fn read_f64_le(&mut self) -> f64 {
         let byte_size_needed = size_of::<f64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f64_le(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -736,17 +729,41 @@ pub trait LittleEndianByteReader: ByteReader {
     #[inline(always)]
     fn read_n_le(&mut self, byte_size: usize) -> Vec<u8> {
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let bytes: Vec<u8> = byte_array[..byte_size].iter().map(|x| x.to_le()).collect();
-                self.advance(byte_size, new_length as usize);
+                self.advance(byte_size, new_length);
                 bytes
             }
         } else {
             panic!("Attempted to read custom number bytes of an array without space in the array.");
         }
+    }
+
+    /// Reads a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
+    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in little-endian byte order, advancing past it.
+    /// The bytes may have any alignment.<br/>
+    /// Panics if there is not enough space
+    #[inline(always)]
+    #[track_caller]
+    fn read_shape_le<T: crate::shape::Shape>(&mut self) -> T
+    where
+        Self: Sized,
+    {
+        crate::shape::from_le(crate::shape::take(self))
+    }
+
+    /// Reads `count` [`Shape`](crate::shape::Shape)s in little-endian byte order into a vector,
+    /// advancing past them.<br/>
+    /// Panics if there is not enough space
+    #[inline(always)]
+    #[track_caller]
+    fn read_shapes_le<T: crate::shape::Shape>(&mut self, count: usize) -> Vec<T>
+    where
+        Self: Sized,
+    {
+        crate::shape::take_vec_le(self, count)
     }
 }
 
@@ -757,12 +774,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_u8_be(&mut self) -> u8 {
         let byte_size_needed = size_of::<u8>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u8_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -776,12 +792,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_u16_be(&mut self) -> u16 {
         let byte_size_needed = size_of::<u16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u16_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -795,12 +810,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_u32_be(&mut self) -> u32 {
         let byte_size_needed = size_of::<u32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u32_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -814,12 +828,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_u64_be(&mut self) -> u64 {
         let byte_size_needed = size_of::<u64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u64_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -833,12 +846,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_u128_be(&mut self) -> u128 {
         let byte_size_needed = size_of::<u128>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_u128_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -852,12 +864,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_usize_be(&mut self) -> usize {
         let byte_size_needed = size_of::<usize>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_usize_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -871,12 +882,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_i8_be(&mut self) -> i8 {
         let byte_size_needed = size_of::<i8>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i8_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -890,12 +900,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_i16_be(&mut self) -> i16 {
         let byte_size_needed = size_of::<i16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i16_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -909,12 +918,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_i32_be(&mut self) -> i32 {
         let byte_size_needed = size_of::<i32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i32_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -928,12 +936,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_i64_be(&mut self) -> i64 {
         let byte_size_needed = size_of::<i64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i64_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -947,12 +954,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_i128_be(&mut self) -> i128 {
         let byte_size_needed = size_of::<i128>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_i128_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -966,12 +972,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_isize_be(&mut self) -> isize {
         let byte_size_needed = size_of::<isize>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_isize_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -986,12 +991,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_f16_be(&mut self) -> f16 {
         let byte_size_needed = size_of::<f16>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f16_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -1005,12 +1009,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_f32_be(&mut self) -> f32 {
         let byte_size_needed = size_of::<f32>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f32_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -1024,12 +1027,11 @@ pub trait BigEndianByteReader: ByteReader {
     fn read_f64_be(&mut self) -> f64 {
         let byte_size_needed = size_of::<f64>();
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size_needed as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size_needed) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let data = crate::read_f64_be(byte_array);
-                self.advance(byte_size_needed, new_length as usize);
+                self.advance(byte_size_needed, new_length);
                 data
             }
         } else {
@@ -1042,16 +1044,40 @@ pub trait BigEndianByteReader: ByteReader {
     #[inline(always)]
     fn read_n_be(&mut self, byte_size: usize) -> Vec<u8> {
         let byte_array = self.byte_array();
-        let new_length = (byte_array.len() as isize) - byte_size as isize;
-        if new_length >= 0 {
+        if let Some(new_length) = byte_array.len().checked_sub(byte_size) {
             // SAFETY: This will only execute if it is within bounds of the array
             unsafe {
                 let bytes: Vec<u8> = byte_array[..byte_size].iter().map(|x| x.to_be()).collect();
-                self.advance(byte_size, new_length as usize);
+                self.advance(byte_size, new_length);
                 bytes
             }
         } else {
             panic!("Attempted to read custom number bytes of an array without space in the array.");
         }
+    }
+
+    /// Reads a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
+    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in big-endian byte order, advancing past it.
+    /// The bytes may have any alignment.<br/>
+    /// Panics if there is not enough space
+    #[inline(always)]
+    #[track_caller]
+    fn read_shape_be<T: crate::shape::Shape>(&mut self) -> T
+    where
+        Self: Sized,
+    {
+        crate::shape::from_be(crate::shape::take(self))
+    }
+
+    /// Reads `count` [`Shape`](crate::shape::Shape)s in big-endian byte order into a vector,
+    /// advancing past them.<br/>
+    /// Panics if there is not enough space
+    #[inline(always)]
+    #[track_caller]
+    fn read_shapes_be<T: crate::shape::Shape>(&mut self, count: usize) -> Vec<T>
+    where
+        Self: Sized,
+    {
+        crate::shape::take_vec_be(self, count)
     }
 }

@@ -12,14 +12,17 @@ impl Default for FastByteWriter {
     }
 }
 impl ByteWriter for FastByteWriter {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.byte_array
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         self.byte_array.as_slice()
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -30,11 +33,13 @@ impl LittleEndianByteWriter for FastByteWriter {}
 impl NativeEndianByteWriter for FastByteWriter {}
 
 impl AsRef<Vec<u8>> for FastByteWriter {
+    #[inline(always)]
     fn as_ref(&self) -> &Vec<u8> {
         &self.byte_array
     }
 }
 impl AsMut<Vec<u8>> for FastByteWriter {
+    #[inline(always)]
     fn as_mut(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -43,12 +48,14 @@ impl AsMut<Vec<u8>> for FastByteWriter {
 impl Deref for FastByteWriter {
     type Target = Vec<u8>;
 
+    #[inline(always)]
     fn deref(&self) -> &Self::Target {
         self.byte_array.as_ref()
     }
 }
 
 impl DerefMut for FastByteWriter {
+    #[inline(always)]
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.byte_array.as_mut()
     }
@@ -108,14 +115,17 @@ impl Default for NetworkWriter {
     }
 }
 impl ByteWriter for NetworkWriter {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.byte_array
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         self.byte_array.as_slice()
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -123,11 +133,13 @@ impl ByteWriter for NetworkWriter {
 impl BigEndianByteWriter for NetworkWriter {}
 
 impl AsRef<Vec<u8>> for NetworkWriter {
+    #[inline(always)]
     fn as_ref(&self) -> &Vec<u8> {
         &self.byte_array
     }
 }
 impl AsMut<Vec<u8>> for NetworkWriter {
+    #[inline(always)]
     fn as_mut(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -136,12 +148,14 @@ impl AsMut<Vec<u8>> for NetworkWriter {
 impl Deref for NetworkWriter {
     type Target = Vec<u8>;
 
+    #[inline(always)]
     fn deref(&self) -> &Self::Target {
         self.byte_array.as_ref()
     }
 }
 
 impl DerefMut for NetworkWriter {
+    #[inline(always)]
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.byte_array.as_mut()
     }
@@ -201,14 +215,17 @@ impl Default for LittleWriter {
     }
 }
 impl ByteWriter for LittleWriter {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.byte_array
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         self.byte_array.as_slice()
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -216,11 +233,13 @@ impl ByteWriter for LittleWriter {
 impl LittleEndianByteWriter for LittleWriter {}
 
 impl AsRef<Vec<u8>> for LittleWriter {
+    #[inline(always)]
     fn as_ref(&self) -> &Vec<u8> {
         &self.byte_array
     }
 }
 impl AsMut<Vec<u8>> for LittleWriter {
+    #[inline(always)]
     fn as_mut(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -229,12 +248,14 @@ impl AsMut<Vec<u8>> for LittleWriter {
 impl Deref for LittleWriter {
     type Target = Vec<u8>;
 
+    #[inline(always)]
     fn deref(&self) -> &Self::Target {
         self.byte_array.as_ref()
     }
 }
 
 impl DerefMut for LittleWriter {
+    #[inline(always)]
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.byte_array.as_mut()
     }
@@ -295,14 +316,17 @@ impl Default for NativeWriter {
     }
 }
 impl ByteWriter for NativeWriter {
+    #[inline(always)]
     fn to_vec(self) -> Vec<u8> {
         self.byte_array
     }
 
+    #[inline(always)]
     fn as_slice(&self) -> &[u8] {
         self.byte_array.as_slice()
     }
 
+    #[inline(always)]
     fn as_mut_vec(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -310,11 +334,13 @@ impl ByteWriter for NativeWriter {
 impl NativeEndianByteWriter for NativeWriter {}
 
 impl AsRef<Vec<u8>> for NativeWriter {
+    #[inline(always)]
     fn as_ref(&self) -> &Vec<u8> {
         &self.byte_array
     }
 }
 impl AsMut<Vec<u8>> for NativeWriter {
+    #[inline(always)]
     fn as_mut(&mut self) -> &mut Vec<u8> {
         self.byte_array.as_mut()
     }
@@ -323,12 +349,14 @@ impl AsMut<Vec<u8>> for NativeWriter {
 impl Deref for NativeWriter {
     type Target = Vec<u8>;
 
+    #[inline(always)]
     fn deref(&self) -> &Self::Target {
         self.byte_array.as_ref()
     }
 }
 
 impl DerefMut for NativeWriter {
+    #[inline(always)]
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.byte_array.as_mut()
     }
