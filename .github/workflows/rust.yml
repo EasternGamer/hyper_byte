@@ -20,6 +20,14 @@ jobs:
       run: cargo build --package hyper_byte --all-features --verbose
     - name: Build Release
       run: cargo build --package hyper_byte --all-features --release --verbose
+    - name: Build without an allocator (no default features)
+      run: cargo build --package hyper_byte --no-default-features --features derive --verbose
+    - name: Build with alloc but not std
+      run: cargo build --package hyper_byte --no-default-features --features alloc --verbose
+    - name: Build for a bare-metal target without an allocator
+      run: |
+        rustup target add thumbv7m-none-eabi
+        cargo build --package hyper_byte --no-default-features --features derive --target thumbv7m-none-eabi --verbose
     - name: Run tests
       run: cargo test --package hyper_byte --lib tests --all-features --verbose
     - name: Run tests release

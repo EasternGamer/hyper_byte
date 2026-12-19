@@ -1,4 +1,5 @@
 #![no_std]
+#[cfg(feature = "alloc")]
 extern crate alloc;
 
 #[cfg(feature = "std")]
@@ -6,8 +7,14 @@ extern crate std;
 
 pub mod reader;
 pub mod readers;
+/// `Vec`-backed writers. Needs the `alloc` feature (on by default, through `std`).
+#[cfg(feature = "alloc")]
 pub mod writer;
+/// The writer traits; every writer writes into a `Vec`. Needs the `alloc` feature (on by default, through `std`).
+#[cfg(feature = "alloc")]
 pub mod writers;
+/// `Vec`-backed read-write streams. Needs the `alloc` feature (on by default, through `std`).
+#[cfg(feature = "alloc")]
 pub mod hyper_stream;
 pub mod extensions;
 pub mod shape;
@@ -462,7 +469,7 @@ pub unsafe fn read_isize_be(bytes: &[u8]) -> isize {
 /// # Arguments
 /// * `bytes`: the byte array reference
 ///
-/// returns: [`f16`]
+/// returns: [`struct@f16`]
 ///
 /// # Examples
 /// ```
@@ -1004,7 +1011,7 @@ pub unsafe fn read_isize_le(bytes: &[u8]) -> isize {
 /// # Arguments
 /// * `bytes`: the byte array reference
 ///
-/// returns: [`f16`]
+/// returns: [`struct@f16`]
 ///
 /// # Examples
 /// ```
@@ -1546,7 +1553,7 @@ pub unsafe fn read_isize_ne(bytes: &[u8]) -> isize {
 /// # Arguments
 /// * `bytes`: the byte array reference
 ///
-/// returns: [`f16`]
+/// returns: [`struct@f16`]
 ///
 /// # Examples
 /// ```
@@ -1650,7 +1657,7 @@ pub unsafe fn read_f64_ne(bytes: &[u8]) -> f64 {
 }
 
 // These cover f16 throughout, so they need the `half` feature: `cargo test --all-features`.
-#[cfg(all(test, feature = "half"))]
+#[cfg(all(test, feature = "half", feature = "alloc"))]
 mod tests {
     use alloc::vec;
     use alloc::vec::Vec;

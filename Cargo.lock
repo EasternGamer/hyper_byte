@@ -33,7 +33,7 @@ dependencies = [
 
 [[package]]
 name = "hyper_byte"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "half",
  "hyper_byte_derive",

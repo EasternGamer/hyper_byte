@@ -2,7 +2,7 @@
 //!
 //! A [`Shape`] is a type that is nothing but its bytes: every bit pattern is a
 //! valid value, there are no padding bytes and no pointers. Numbers, arrays of
-//! shapes and structs declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!) are shapes. For
+//! shapes and structs declared with `#[shape]` (the `derive` feature) or [`shape_struct!`](crate::shape_struct!) are shapes. For
 //! those types, bytes can become values (and values bytes) with a length check
 //! and a copy, or with no copy at all, and nothing else.
 //!
@@ -26,23 +26,39 @@
 //! let header: Header = shape::read_le(&bytes);
 //! assert_eq!(header, Header { magic: *b"HYPR", version: 1, flags: 0, length: 16 });
 //!
+//! # #[cfg(feature = "alloc")] {
+//! // With the `alloc` feature: a whole buffer at once.
 //! let points: Vec<[f32; 2]> = shape::read_vec_le(&[0u8; 32]);
 //! assert_eq!(points.len(), 4);
+//! # }
 //! ```
 //!
 //! # Which function
 //! * [`read`] / [`read_le`] / [`read_be`]: one value, copied out. Any alignment.
-//! * [`read_vec`] / [`read_vec_le`] / [`read_vec_be`]: a whole buffer as a `Vec`.
+#![cfg_attr(feature = "alloc", doc = "* [`read_vec`] / [`read_vec_le`] / [`read_vec_be`]: a whole buffer as a `Vec`
+  (needs the `alloc` feature, on by default through `std`).")]
+//! * [`read_prefix`] / [`read_prefix_le`] / [`read_prefix_be`]: one value from
+//!   the front of a buffer, with the bytes after it; `None` instead of a panic
+//!   when the buffer is too short.
+//! * [`cast`]: one shape as another of the same size, in one copy, with the
+//!   sizes checked at compile time: no check at run time and no panic.
+//!   [`from_bytes`] / [`from_bytes_le`] / [`from_bytes_be`] and [`to_bytes`] /
+//!   [`to_bytes_le`] / [`to_bytes_be`] do it between a shape and an array of
+//!   exactly its size.
 //! * [`view`] / [`view_slice`]: no copy at all, in native byte order. The bytes
 //!   must be aligned for the type, which a struct of only `u8` fields (or a
 //!   `#[repr(packed)]` one) always is.
+//! * [`cast_ref`] / [`cast_mut`]: one shape viewed as another of the same size,
+//!   without copying, with the sizes and the alignment checked at compile time.
 //! * [`as_bytes`] / [`slice_as_bytes`]: the way back, also without copying.
 //! * Readers and writers have `read_shape_*`, `read_shapes_*`, `write_shape_*`
 //!   and `write_shapes_*` for reading and writing shapes in sequence.
 
+#[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 use core::any::type_name;
 use core::mem::{align_of, size_of};
+#[cfg(feature = "alloc")]
 use core::ptr;
 use core::slice;
 
@@ -52,7 +68,7 @@ use crate::readers::traits::ByteReader;
 ///
 /// Implemented for every integer and float type, for arrays of shapes, for
 /// `half::f16` with the `half` feature, and for structs declared with
-/// [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!), which checks the rules below at compile time.
+/// `#[shape]` (the `derive` feature) or [`shape_struct!`](crate::shape_struct!), which checks the rules below at compile time.
 ///
 /// # Safety
 /// An implementing type must:
@@ -148,6 +164,7 @@ pub fn to_be<T: Shape>(value: T) -> T {
     from_be(value)
 }
 
+#[cfg(feature = "alloc")]
 #[inline(always)]
 fn all_from_le<T: Shape>(values: &mut [T]) {
     if cfg!(target_endian = "big") {
@@ -155,6 +172,7 @@ fn all_from_le<T: Shape>(values: &mut [T]) {
     }
 }
 
+#[cfg(feature = "alloc")]
 #[inline(always)]
 fn all_from_be<T: Shape>(values: &mut [T]) {
     if cfg!(target_endian = "little") {
@@ -169,29 +187,57 @@ const fn checked<T: Shape>() {
 }
 
 // The panics live out of line so the checks inline to a compare and a branch.
+//
+// With the `panic-details` feature (on through `std`) a message names the type and the sizes. Without it the
+// message is fixed text: formatting a number or a type name pulls in `core::fmt`'s padding and integer code, about
+// 2.5 KB on a Cortex-M3, even when the panic handler never prints anything.
+macro_rules! fail {
+    ($fixed:literal, $detailed:literal $(, $arg:expr)* $(,)?) => {{
+        #[cfg(feature = "panic-details")]
+        panic!($detailed $(, $arg)*);
+        #[cfg(not(feature = "panic-details"))]
+        {
+            $(let _ = $arg;)*
+            panic!($fixed);
+        }
+    }};
+}
 
 #[cold]
 #[inline(never)]
 #[track_caller]
 fn wrong_size<T>(given: usize) -> ! {
-    panic!("`{}` is {} bytes, but {} bytes were given", type_name::<T>(), size_of::<T>(), given)
+    fail!(
+        "hyper_byte: the bytes are not the size of the shape",
+        "`{}` is {} bytes, but {} bytes were given",
+        type_name::<T>(),
+        size_of::<T>(),
+        given,
+    )
 }
 
 #[cold]
 #[inline(never)]
 #[track_caller]
 fn not_a_multiple<T>(given: usize) -> ! {
-    panic!("{} bytes is not a whole number of `{}` ({} bytes each)", given, type_name::<T>(), size_of::<T>())
+    fail!(
+        "hyper_byte: the bytes are not a whole number of shapes",
+        "{} bytes is not a whole number of `{}` ({} bytes each)",
+        given,
+        type_name::<T>(),
+        size_of::<T>(),
+    )
 }
 
 #[cold]
 #[inline(never)]
 #[track_caller]
 fn misaligned<T>() -> ! {
-    panic!(
+    fail!(
+        "hyper_byte: the bytes are not aligned for the shape; read it instead of viewing it",
         "the bytes are not aligned for `{}` ({}-byte alignment); read it instead of viewing it",
         type_name::<T>(),
-        align_of::<T>()
+        align_of::<T>(),
     )
 }
 
@@ -200,8 +246,18 @@ fn misaligned<T>() -> ! {
 #[track_caller]
 pub(crate) fn too_short<T>(needed: Option<usize>, left: usize) -> ! {
     match needed {
-        Some(needed) => panic!("Attempted to read `{}` ({} bytes) with only {} bytes left", type_name::<T>(), needed, left),
-        None => panic!("Attempted to read more `{}` than fit in memory", type_name::<T>()),
+        Some(needed) => fail!(
+            "hyper_byte: not enough bytes left for the shape",
+            "Attempted to read `{}` ({} bytes) with only {} bytes left",
+            type_name::<T>(),
+            needed,
+            left,
+        ),
+        None => fail!(
+            "hyper_byte: more shapes asked for than fit in memory",
+            "Attempted to read more `{}` than fit in memory",
+            type_name::<T>(),
+        ),
     }
 }
 
@@ -243,10 +299,205 @@ pub fn read_be<T: Shape>(bytes: &[u8]) -> T {
     from_be(read(bytes))
 }
 
+/// Reads a `T` from the front of `bytes` in native byte order and returns it with the bytes after it, or `None` when
+/// fewer than `size_of::<T>()` bytes are left. The bytes may have any alignment.
+///
+/// This never panics, so it brings no panic code into a bare-metal image. Use it where a short buffer is bad input
+/// rather than a bug: a header in front of a payload, say.
+///
+/// ```
+/// use hyper_byte::shape;
+///
+/// // A header of two little-endian u16 (handle, length), then the payload.
+/// let packet = [0x01, 0x20, 0x03, 0x00, b'a', b'b', b'c'];
+/// let ([handle, length], payload) = shape::read_prefix_le::<[u16; 2]>(&packet).unwrap();
+/// assert_eq!((handle, length), (0x2001, 3));
+/// assert_eq!(payload, b"abc");
+/// assert!(shape::read_prefix::<u32>(&packet[..3]).is_none());
+/// ```
+#[inline(always)]
+pub fn read_prefix<T: Shape>(bytes: &[u8]) -> Option<(T, &[u8])> {
+    checked::<T>();
+    let (head, rest) = bytes.split_at_checked(size_of::<T>())?;
+    // SAFETY: `head` is exactly size_of::<T>() bytes, read without assuming alignment, and every bit pattern is a
+    // valid T.
+    Some((unsafe { head.as_ptr().cast::<T>().read_unaligned() }, rest))
+}
+
+/// Reads a little-endian `T` from the front of `bytes`. See [`read_prefix`].
+#[inline(always)]
+pub fn read_prefix_le<T: Shape>(bytes: &[u8]) -> Option<(T, &[u8])> {
+    read_prefix(bytes).map(|(value, rest)| (from_le(value), rest))
+}
+
+/// Reads a big-endian `T` from the front of `bytes`. See [`read_prefix`].
+#[inline(always)]
+pub fn read_prefix_be<T: Shape>(bytes: &[u8]) -> Option<(T, &[u8])> {
+    read_prefix(bytes).map(|(value, rest)| (from_be(value), rest))
+}
+
+/// Refuses, at compile time, two shapes of different sizes.
+#[inline(always)]
+const fn same_size<A, B>() {
+    const { assert!(size_of::<A>() == size_of::<B>(), "the two shapes are not the same size") };
+}
+
+/// Refuses, at compile time, viewing an `A` as a `B` that needs a stricter alignment, which could be misaligned.
+#[inline(always)]
+const fn alignment_kept<A, B>() {
+    const {
+        assert!(
+            align_of::<B>() <= align_of::<A>(),
+            "the view needs a stricter alignment than the value has: copy it with `cast` instead"
+        )
+    };
+}
+
+/// Turns one shape into another of the same size, in one copy: bytes into a struct, a struct into bytes, a struct
+/// into an array of words. Every bit pattern of a shape is a valid value and the sizes are compared at compile time,
+/// so there is no check at run time and nothing that can panic. It is a safe `transmute` between shapes.
+///
+/// The bytes keep their order. For bytes in a fixed byte order use [`from_bytes_le`] / [`from_bytes_be`] and
+/// [`to_bytes_le`] / [`to_bytes_be`]. `cast` is a `const fn`, so a constant can be built from bytes too.
+///
+/// ```
+/// use hyper_byte::shape;
+///
+/// let bytes: [u8; 4] = shape::cast([0x1122u16, 0x3344]);
+/// let words: [u16; 2] = shape::cast(bytes);
+/// assert_eq!(words, [0x1122, 0x3344]);
+///
+/// const ONE: u32 = shape::cast(1u32.to_ne_bytes());
+/// assert_eq!(ONE, 1);
+/// ```
+///
+/// Shapes of different sizes do not compile:
+/// ```compile_fail
+/// let wide: u64 = hyper_byte::shape::cast(1u32);
+/// ```
+#[inline(always)]
+pub const fn cast<A: Shape, B: Shape>(value: A) -> B {
+    checked::<A>();
+    checked::<B>();
+    same_size::<A, B>();
+    // SAFETY: both are shapes of the same size, so all of `value`'s bytes are initialised (a shape has no padding)
+    // and they are a valid B (every bit pattern is). The read assumes no alignment.
+    unsafe { (&raw const value).cast::<B>().read_unaligned() }
+}
+
+/// Views one shape as another of the same size, without copying. Besides the sizes, it checks at compile time that
+/// `B` needs no stricter alignment than `A`, so the view is always aligned: `&u32` can be viewed as `&[u8; 4]`, and
+/// a struct of `u32`s as `&[u32; N]`, but `&[u8; 4]` cannot be viewed as `&u32` (copy it with [`cast`] or
+/// [`from_bytes`]).
+///
+/// ```
+/// use hyper_byte::shape;
+///
+/// let words = [1u32, 2, 3];
+/// let bytes: &[u8; 12] = shape::cast_ref(&words);
+/// assert_eq!(shape::from_bytes::<[u32; 3], 12>(*bytes), words);
+/// ```
+///
+/// A view that could be misaligned does not compile:
+/// ```compile_fail
+/// let bytes = [0u8; 4];
+/// let word: &u32 = hyper_byte::shape::cast_ref(&bytes);
+/// ```
+#[inline(always)]
+pub const fn cast_ref<A: Shape, B: Shape>(value: &A) -> &B {
+    checked::<A>();
+    checked::<B>();
+    same_size::<A, B>();
+    alignment_kept::<A, B>();
+    // SAFETY: the same size and every bit pattern valid, as in `cast`. Alignments are powers of two and B's is no
+    // larger than A's, so a pointer aligned for A is aligned for B. The borrow keeps the bytes alive and unchanged.
+    unsafe { &*(value as *const A).cast::<B>() }
+}
+
+/// Views one shape as another of the same size, mutably, without copying. Writing to the view writes `value`'s
+/// bytes, and any bytes written leave a valid `A`, since every bit pattern is one. See [`cast_ref`].
+///
+/// ```
+/// use hyper_byte::shape;
+///
+/// let mut word = 0u32;
+/// shape::cast_mut::<u32, [u8; 4]>(&mut word)[0] = 0xff;
+/// assert_eq!(word.to_ne_bytes()[0], 0xff);
+/// ```
+#[inline(always)]
+pub const fn cast_mut<A: Shape, B: Shape>(value: &mut A) -> &mut B {
+    checked::<A>();
+    checked::<B>();
+    same_size::<A, B>();
+    alignment_kept::<A, B>();
+    // SAFETY: as in `cast_ref`; and whatever is written through the view is a valid A, as every bit pattern is.
+    unsafe { &mut *(value as *mut A).cast::<B>() }
+}
+
+/// Reads a `T` from an array of exactly its size, in native byte order: [`cast`] from bytes. The size is checked at
+/// compile time, so unlike [`read`] there is no check at run time and nothing that can panic.
+///
+/// ```
+/// use hyper_byte::shape;
+///
+/// hyper_byte::shape_struct! {
+///     #[derive(Clone, Copy, Debug, PartialEq)]
+///     pub struct Header {
+///         pub kind: u16,
+///         pub length: u16,
+///     }
+/// }
+///
+/// let header: Header = shape::from_bytes_le([1, 0, 4, 0]);
+/// assert_eq!(header, Header { kind: 1, length: 4 });
+/// assert_eq!(shape::to_bytes_be::<Header, 4>(header), [0, 1, 0, 4]);
+/// ```
+///
+/// An array of the wrong size does not compile:
+/// ```compile_fail
+/// let word: u32 = hyper_byte::shape::from_bytes([0u8; 3]);
+/// ```
+#[inline(always)]
+pub const fn from_bytes<T: Shape, const N: usize>(bytes: [u8; N]) -> T {
+    cast(bytes)
+}
+
+/// Reads a little-endian `T` from an array of exactly its size. See [`from_bytes`].
+#[inline(always)]
+pub fn from_bytes_le<T: Shape, const N: usize>(bytes: [u8; N]) -> T {
+    from_le(cast(bytes))
+}
+
+/// Reads a big-endian `T` from an array of exactly its size. See [`from_bytes`].
+#[inline(always)]
+pub fn from_bytes_be<T: Shape, const N: usize>(bytes: [u8; N]) -> T {
+    from_be(cast(bytes))
+}
+
+/// The bytes of a value as an array of exactly its size, in native byte order: [`cast`] to bytes. The size is
+/// checked at compile time. [`as_bytes`] borrows them instead.
+#[inline(always)]
+pub const fn to_bytes<T: Shape, const N: usize>(value: T) -> [u8; N] {
+    cast(value)
+}
+
+/// The bytes of a value in little-endian order, as an array of exactly its size. See [`to_bytes`].
+#[inline(always)]
+pub fn to_bytes_le<T: Shape, const N: usize>(value: T) -> [u8; N] {
+    cast(to_le(value))
+}
+
+/// The bytes of a value in big-endian order, as an array of exactly its size. See [`to_bytes`].
+#[inline(always)]
+pub fn to_bytes_be<T: Shape, const N: usize>(value: T) -> [u8; N] {
+    cast(to_be(value))
+}
+
 /// Copies `count` values out of `src` into a new vector.
 ///
 /// # Safety
 /// `src` must be valid for reads of `count * size_of::<T>()` bytes.
+#[cfg(feature = "alloc")]
 #[inline(always)]
 unsafe fn copy_to_vec<T: Shape>(src: *const u8, count: usize) -> Vec<T> {
     checked::<T>();
@@ -264,6 +515,9 @@ unsafe fn copy_to_vec<T: Shape>(src: *const u8, count: usize) -> Vec<T> {
 /// them into a vector. The bytes may have any alignment.
 ///
 /// Panics if the length is not a whole number of `T`.
+///
+/// Needs the `alloc` feature (on by default, through `std`).
+#[cfg(feature = "alloc")]
 #[inline]
 #[track_caller]
 pub fn read_vec<T: Shape>(bytes: &[u8]) -> Vec<T> {
@@ -276,6 +530,9 @@ pub fn read_vec<T: Shape>(bytes: &[u8]) -> Vec<T> {
 }
 
 /// Reads the whole of `bytes` as little-endian values of `T`. See [`read_vec`].
+///
+/// Needs the `alloc` feature (on by default, through `std`).
+#[cfg(feature = "alloc")]
 #[inline]
 #[track_caller]
 pub fn read_vec_le<T: Shape>(bytes: &[u8]) -> Vec<T> {
@@ -285,6 +542,9 @@ pub fn read_vec_le<T: Shape>(bytes: &[u8]) -> Vec<T> {
 }
 
 /// Reads the whole of `bytes` as big-endian values of `T`. See [`read_vec`].
+///
+/// Needs the `alloc` feature (on by default, through `std`).
+#[cfg(feature = "alloc")]
 #[inline]
 #[track_caller]
 pub fn read_vec_be<T: Shape>(bytes: &[u8]) -> Vec<T> {
@@ -336,7 +596,8 @@ pub fn view_mut<T: Shape>(bytes: &mut [u8]) -> &mut T {
 /// byte order.
 ///
 /// Panics if the length is not a whole number of `T` or the bytes are not
-/// aligned for `T`. Use [`read_vec`] for bytes of any alignment.
+/// aligned for `T`.
+#[cfg_attr(feature = "alloc", doc = "Use [`read_vec`] for bytes of any alignment.")]
 #[inline(always)]
 #[track_caller]
 pub fn view_slice<T: Shape>(bytes: &[u8]) -> &[T] {
@@ -427,6 +688,7 @@ pub(crate) fn take<T: Shape, R: ByteReader>(reader: &mut R) -> T {
 
 /// Reads `count` values of `T` in native order from the front of a reader
 /// and moves past them.
+#[cfg(feature = "alloc")]
 #[inline]
 #[track_caller]
 pub(crate) fn take_vec<T: Shape, R: ByteReader>(reader: &mut R, count: usize) -> Vec<T> {
@@ -445,6 +707,7 @@ pub(crate) fn take_vec<T: Shape, R: ByteReader>(reader: &mut R, count: usize) ->
     }
 }
 
+#[cfg(feature = "alloc")]
 #[inline(always)]
 #[track_caller]
 pub(crate) fn take_vec_le<T: Shape, R: ByteReader>(reader: &mut R, count: usize) -> Vec<T> {
@@ -453,6 +716,7 @@ pub(crate) fn take_vec_le<T: Shape, R: ByteReader>(reader: &mut R, count: usize)
     values
 }
 
+#[cfg(feature = "alloc")]
 #[inline(always)]
 #[track_caller]
 pub(crate) fn take_vec_be<T: Shape, R: ByteReader>(reader: &mut R, count: usize) -> Vec<T> {
@@ -462,12 +726,14 @@ pub(crate) fn take_vec_be<T: Shape, R: ByteReader>(reader: &mut R, count: usize)
 }
 
 /// Appends one value to a byte vector in little-endian order.
+#[cfg(feature = "alloc")]
 #[inline(always)]
 pub(crate) fn put_le<T: Shape>(out: &mut Vec<u8>, value: &T) {
     out.extend_from_slice(as_bytes(&to_le(*value)));
 }
 
 /// Appends one value to a byte vector in big-endian order.
+#[cfg(feature = "alloc")]
 #[inline(always)]
 pub(crate) fn put_be<T: Shape>(out: &mut Vec<u8>, value: &T) {
     out.extend_from_slice(as_bytes(&to_be(*value)));
@@ -475,6 +741,7 @@ pub(crate) fn put_be<T: Shape>(out: &mut Vec<u8>, value: &T) {
 
 /// Appends values to a byte vector in little-endian order: one copy when
 /// that is the native order, else value by value into reserved space.
+#[cfg(feature = "alloc")]
 #[inline]
 pub(crate) fn put_all_le<T: Shape>(out: &mut Vec<u8>, values: &[T]) {
     if cfg!(target_endian = "little") {
@@ -486,6 +753,7 @@ pub(crate) fn put_all_le<T: Shape>(out: &mut Vec<u8>, values: &[T]) {
 }
 
 /// Appends values to a byte vector in big-endian order. See [`put_all_le`].
+#[cfg(feature = "alloc")]
 #[inline]
 pub(crate) fn put_all_be<T: Shape>(out: &mut Vec<u8>, values: &[T]) {
     if cfg!(target_endian = "big") {
@@ -609,6 +877,7 @@ mod tests {
     use crate::readers::traits::*;
     use crate::writer::{FastByteWriter, NetworkWriter};
     use crate::writers::traits::*;
+    use crate::shape;
     use alloc::vec;
 
     crate::shape_struct! {
@@ -843,6 +1112,60 @@ mod tests {
         let mut r = FastByteReader::new(&b);
         assert_eq!(r.read_shapes_le::<u16>(5).len(), 5);
         assert!(panics(move || { r.read_shape_le::<u8>(); }).contains("only 0 bytes left"));
+    }
+
+    #[test]
+    fn read_prefix_returns_the_rest_or_none() {
+        let b = header_le();
+        let (h, rest) = shape::read_prefix_le::<Header>(&b).unwrap();
+        assert_eq!(h, HEADER);
+        assert!(rest.is_empty());
+        let be = header_be();
+        let (h, rest) = shape::read_prefix_be::<Header>(&be).unwrap();
+        assert_eq!((h, rest.len()), (HEADER, 0));
+        let mut longer = header_le();
+        longer.extend_from_slice(&[9, 8]);
+        assert_eq!(shape::read_prefix_le::<Header>(&longer).unwrap().1, &[9, 8]);
+        assert!(shape::read_prefix_le::<Header>(&b[..b.len() - 1]).is_none());
+        assert!(shape::read_prefix::<u8>(&[]).is_none());
+        // Any alignment.
+        let shifted = [0u8, 1, 0, 0, 0];
+        assert_eq!(shape::read_prefix_le::<u32>(&shifted[1..]).unwrap().0, 1);
+    }
+
+    #[test]
+    fn cast_is_a_copy_of_the_same_bytes() {
+        let bytes: [u8; 16] = shape::cast(HEADER);
+        assert_eq!(&bytes[..], as_bytes(&HEADER));
+        assert_eq!(shape::cast::<[u8; 16], Header>(bytes), HEADER);
+        let words: [u32; 4] = shape::cast(HEADER);
+        assert_eq!(shape::cast::<[u32; 4], Header>(words), HEADER);
+        const BYTES: [u8; 4] = shape::cast(0x0102_0304u32);
+        assert_eq!(BYTES, 0x0102_0304u32.to_ne_bytes());
+    }
+
+    #[test]
+    fn from_and_to_bytes_follow_the_byte_order() {
+        let le: [u8; 16] = header_le().try_into().unwrap();
+        let be: [u8; 16] = header_be().try_into().unwrap();
+        assert_eq!(shape::from_bytes_le::<Header, 16>(le), HEADER);
+        assert_eq!(shape::from_bytes_be::<Header, 16>(be), HEADER);
+        assert_eq!(shape::to_bytes_le::<Header, 16>(HEADER), le);
+        assert_eq!(shape::to_bytes_be::<Header, 16>(HEADER), be);
+        assert_eq!(shape::to_bytes::<u16, 2>(0x1234), 0x1234u16.to_ne_bytes());
+        assert_eq!(shape::from_bytes::<u16, 2>(0x1234u16.to_ne_bytes()), 0x1234);
+    }
+
+    #[test]
+    fn cast_ref_and_cast_mut_view_the_same_memory() {
+        let mut header = HEADER;
+        let bytes: &[u8; 16] = shape::cast_ref(&header);
+        assert_eq!(&bytes[..], as_bytes(&HEADER));
+        assert!(core::ptr::eq(bytes.as_ptr(), (&raw const header).cast::<u8>()));
+        // The third word is `length` (after magic, then version and flags).
+        let words: &mut [u32; 4] = shape::cast_mut(&mut header);
+        words[2] = 0;
+        assert_eq!(header.length, 0);
     }
 }
 

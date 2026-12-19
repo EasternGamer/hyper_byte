@@ -1,6 +1,6 @@
 [package]
 name = "hyper_byte"
-version = "0.8.0"
+version = "0.8.1"
 license = "MIT"
 authors = ["EasternGamer"]
 edition = "2024"
@@ -29,9 +29,17 @@ tokio = { version = "1.54.2", features = ["io-util"],  optional = true }
 
 [features]
 default = ["std"]
-std = []
+# The `std` extensions (`std::io::Read` into a writer); turns on `alloc` and `panic-details`.
+std = ["alloc", "panic-details"]
+# Everything backed by a `Vec`: the writers, the streams, and the `Vec`-returning reads (`read_n_*`, `read_shapes_*`,
+# `shape::read_vec*`). Without it the crate needs no allocator: the readers, the numeric functions and shapes remain.
+alloc = []
+# Shape panics name the type and the sizes. Without it they are fixed text, which keeps `core::fmt`'s number and
+# string formatting (about 2.5 KB on a Cortex-M3) out of bare-metal images.
+panic-details = []
 half = ["dep:half"]
-tokio = ["dep:tokio"]
+# The async extension needs `std` (and tokio does).
+tokio = ["dep:tokio", "std"]
 derive = ["dep:hyper_byte_derive"]
 
 [dev-dependencies]

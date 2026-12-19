@@ -475,7 +475,7 @@ pub trait NativeEndianByteWriter: ByteWriter {
     }
 
     /// Writes a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
-    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in native-endian byte order.
+    /// declared with `#[shape]` or [`shape_struct!`](crate::shape_struct!)) in native-endian byte order.
     #[inline(always)]
     fn write_shape_ne<T: crate::shape::Shape>(&mut self, value: &T)
     where
@@ -899,7 +899,7 @@ pub trait LittleEndianByteWriter: ByteWriter {
     }
 
     /// Writes a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
-    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in little-endian byte order.
+    /// declared with `#[shape]` or [`shape_struct!`](crate::shape_struct!)) in little-endian byte order.
     #[inline(always)]
     fn write_shape_le<T: crate::shape::Shape>(&mut self, value: &T)
     where
@@ -1323,7 +1323,7 @@ pub trait BigEndianByteWriter: ByteWriter {
     }
 
     /// Writes a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
-    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in big-endian byte order.
+    /// declared with `#[shape]` or [`shape_struct!`](crate::shape_struct!)) in big-endian byte order.
     #[inline(always)]
     fn write_shape_be<T: crate::shape::Shape>(&mut self, value: &T)
     where

@@ -268,9 +268,33 @@ assert_eq!(shape::read_le::<Header>(&writer[..12]), header);
 | From a reader, advancing | `read_shape_ne`/`_le`/`_be` | `read_shapes_ne`/`_le`/`_be` |
 | No copy, native order, must be aligned | `shape::view`, `FastByteReader::view_shape` | `shape::view_slice`, `FastByteReader::view_shapes` |
 | To bytes | `shape::as_bytes`, `write_shape_*` | `shape::slice_as_bytes`, `write_shapes_*` |
+| From the front of a buffer, `None` if too short (never panics) | `shape::read_prefix`/`read_prefix_le`/`read_prefix_be` | |
+| Known size: one shape into another, checked at compile time | `shape::cast`, `shape::from_bytes*`/`to_bytes*` | |
+| Known size, no copy, size and alignment checked at compile time | `shape::cast_ref`/`cast_mut` | |
+
+`shape::read_vec*`, `read_shapes_*` and the writers return or fill a `Vec`, so they need the `alloc` feature (on by default). Everything else in the table works without an allocator.
 
 On a 16-byte struct, `read_shape_le` compiles to 19 instructions on x86-64, against 102 for the same struct read field by field.
 A struct of only bytes, or one marked `#[repr(packed)]`, has an alignment of 1, so it can always be viewed in place.
+
+#### Known shapes in one step
+When both sides have a size known at compile time, `shape::cast` turns one shape into another in a single copy: bytes into a struct, a struct into bytes, a struct into an array of words. It is a safe `transmute`. Both types are shapes, so every bit pattern is valid, and the sizes are compared when it compiles. Nothing is checked at run time, nothing can panic, and it is a `const fn`.
+
+`from_bytes`/`to_bytes` (with `_le`/`_be` for a fixed byte order) do the same between a shape and an array of exactly its size. `cast_ref`/`cast_mut` view one shape as another without copying; they also check at compile time that the view's alignment is met.
+```rust
+use hyper_byte::shape;
+
+#[shape]
+#[derive(Clone, Copy)]
+pub struct TaskDesc { pub table: u32, pub state: u32, pub instances: u16, pub handlers: u16 }
+
+fn parse(raw: &[u8; 12]) -> TaskDesc {
+    shape::from_bytes_le(*raw) // a [u8; 11] here would not compile
+}
+let desc = parse(&[0; 12]);
+let words: &[u32; 3] = shape::cast_ref(&desc); // the same 12 bytes, not copied
+```
+On `thumbv7m-none-eabi`, `parse` followed by a read of two fields compiles to just those two loads.
 
 `#[shape]` also takes tuple structs and generic structs (`Pair<T>` is a shape for every shape `T` that leaves no padding). Without the `derive` feature, `shape_struct! { ... }` wraps a plain named-field struct the same way, with no dependencies.
 
@@ -288,6 +312,25 @@ pub fn read_u16_be(array : &[u8], index: &mut usize) -> u16 {
     }
 }
 ```
+
+## Features
+| Feature | Default | Adds |
+|---|---|---|
+| `std` | yes | The `std::io::Read` extension (`extensions::tcp_extensions`). Turns on `alloc` and `panic-details`. |
+| `alloc` | yes, through `std` | Everything backed by a `Vec`: the writers, the streams (`HyperStream`, ...), `read_n_*`, `read_shapes_*` and `shape::read_vec*`. |
+| `panic-details` | yes, through `std` | Shape panics name the type and the sizes. |
+| `derive` | no | `#[shape]`. |
+| `half` | no | `f16`. |
+| `tokio` | no | The async read extension. Turns on `std`. |
+
+### `no_std` without an allocator
+With `default-features = false` (plus `features = ["derive"]` for `#[shape]`), the crate keeps the readers, the unsafe numeric functions and the shapes (`shape::read*`, `view*`, `as_bytes*`), and does not use `alloc`. A bare-metal binary, for a target such as `thumbv7m-none-eabi`, then links without a `#[global_allocator]`.
+
+When the slice length is known at compile time, the length check folds away. On `thumbv7m-none-eabi`, `shape::read_le` of a `#[shape]` struct then compiles to the same instructions as `ptr::read_unaligned`.
+
+Without `panic-details`, the panics of the shape functions are fixed text. Formatting a type name or a number in a panic message pulls in `core::fmt`'s padding and integer code, even when the panic handler never prints. On a Cortex-M3, two shape reads whose lengths are only known at run time took 3,102 bytes of code with detailed messages and 184 without. `read_prefix`, `cast` and `from_bytes`/`to_bytes` have no panic path at all.
+
+Add `alloc` back on its own (`features = ["alloc"]`) for the writers and the `Vec` reads without `std`.
 
 ## Disclaimer
 Most of the core code used in this library comes directly from Rust's own library, such as `*(bytes.as_ptr() as *const [u8; 8])`. This is effectively what try_into is, except without the runtime checking and result capture. It is therefor super-unsafe if not used correctly. This code is far from original.

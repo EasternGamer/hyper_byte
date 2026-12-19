@@ -40,7 +40,14 @@ impl<R: Read> HyperReadExactExt for R {
 pub trait AsyncHyperReadExactExt {
     /// Reads exactly `amount` bytes onto the end of `buffer`.
     /// On error the buffer is left as it was.
-    async fn read_into_exact<T: ByteWriter>(&mut self, buffer: &mut T, amount: usize) -> Result<usize, Error>;
+    ///
+    /// The future is `Send` whenever the reader and the buffer are: the one implementation is the blanket one
+    /// below, and its future's auto traits follow from what it holds.
+    fn read_into_exact<T: ByteWriter>(
+        &mut self,
+        buffer: &mut T,
+        amount: usize,
+    ) -> impl core::future::Future<Output = Result<usize, Error>>;
 }
 
 #[cfg(feature = "tokio")]
@@ -53,5 +60,41 @@ impl<R: AsyncReadExt + Unpin> AsyncHyperReadExactExt for R {
             inner.truncate(old_length);
         }
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::writer::FastByteWriter;
+
+    #[test]
+    fn read_into_exact_appends_and_leaves_the_buffer_on_error() {
+        let mut reader: &[u8] = &[1, 2, 3, 4, 5];
+        let mut buffer = FastByteWriter::from(std::vec![9]);
+        HyperReadExactExt::read_into_exact(&mut reader, &mut buffer, 3).unwrap();
+        assert_eq!(buffer.as_slice(), &[9, 1, 2, 3]);
+        assert!(HyperReadExactExt::read_into_exact(&mut reader, &mut buffer, 3).is_err());
+        assert_eq!(buffer.as_slice(), &[9, 1, 2, 3]);
+    }
+
+    #[cfg(feature = "tokio")]
+    #[test]
+    fn async_read_into_exact_appends_and_its_future_is_send() {
+        use core::pin::pin;
+        use core::task::{Context, Poll, Waker};
+
+        fn send<F: Send>(future: F) -> F {
+            future
+        }
+        let mut reader: &[u8] = &[1, 2, 3, 4, 5];
+        let mut buffer = FastByteWriter::new();
+        // A byte slice is always ready, so one poll finishes the read.
+        let polled = {
+            let mut future = pin!(send(AsyncHyperReadExactExt::read_into_exact(&mut reader, &mut buffer, 4)));
+            future.as_mut().poll(&mut Context::from_waker(Waker::noop()))
+        };
+        assert!(matches!(polled, Poll::Ready(Ok(4))));
+        assert_eq!(buffer.as_slice(), &[1, 2, 3, 4]);
     }
 }

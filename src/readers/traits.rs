@@ -1,3 +1,4 @@
+#[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 #[cfg(feature = "half")]
 use half::f16;
@@ -15,84 +16,84 @@ pub trait ByteReader {
     /// * `new_size`: the new size of the array after "skipping over"
     unsafe fn advance(&mut self, advancement: usize, new_size: usize);
 
-    /// Skips a `[u8]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips a `[u8]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_u8(&mut self) {
         self.skip_n(size_of::<u8>());
     }
 
-    /// Skips an `[i16]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[i16]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_u16(&mut self) {
         self.skip_n(size_of::<u16>());
     }
 
-    /// Skips an `[i32]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[i32]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_u32(&mut self) {
         self.skip_n(size_of::<u32>());
     }
 
-    /// Skips an `[u64]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[u64]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_u64(&mut self) {
         self.skip_n(size_of::<u64>());
     }
 
-    /// Skips an `[u128]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[u128]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_u128(&mut self) {
         self.skip_n(size_of::<u128>());
     }
 
-    /// Skips an `[usize]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[usize]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_usize(&mut self) {
         self.skip_n(size_of::<usize>());
     }
 
-    /// Skips an `[i8]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[i8]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_i8(&mut self) {
         self.skip_n(size_of::<i8>());
     }
 
-    /// Skips an `[i16]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[i16]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_i16(&mut self) {
         self.skip_n(size_of::<i16>());
     }
 
-    /// Skips an `[i32]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[i32]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_i32(&mut self) {
         self.skip_n(size_of::<i32>());
     }
 
-    /// Skips an `[i64]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[i64]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_i64(&mut self) {
         self.skip_n(size_of::<i64>());
     }
 
-    /// Skips an `[i128]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[i128]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_i128(&mut self) {
         self.skip_n(size_of::<i128>());
     }
 
-    /// Skips an `[isize]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips an `[isize]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_isize(&mut self) {
@@ -100,28 +101,28 @@ pub trait ByteReader {
     }
 
     #[cfg(feature = "half")]
-    /// Skips a `[f16]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips a `[f16]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_f16(&mut self) {
         self.skip_n(size_of::<f16>());
     }
 
-    /// Skips a `[f32]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips a `[f32]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_f32(&mut self) {
         self.skip_n(size_of::<f32>());
     }
 
-    /// Skips a `[f64]` number of bytes from the byte array, advancing the readers forward</br>
+    /// Skips a `[f64]` number of bytes from the byte array, advancing the readers forward<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_f64(&mut self) {
         self.skip_n(size_of::<f64>());
     }
 
-    /// Skips a custom number of bytes from the byte array, advancing the readers forward by the specified [`byte_size`] of bytes</br>
+    /// Skips a custom number of bytes from the byte array, advancing the readers forward by the specified `byte_size` of bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn skip_n(&mut self, byte_size: usize) {
@@ -138,7 +139,7 @@ pub trait ByteReader {
 }
 
 pub trait NativeEndianByteReader: ByteReader {
-    /// Reads a native-endian [`u8`] from the byte array, advancing the readers forward by 1 byte</br>
+    /// Reads a native-endian [`u8`] from the byte array, advancing the readers forward by 1 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u8_ne(&mut self) -> u8 {
@@ -156,7 +157,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`u16`] from the byte array, advancing the readers forward by 2 byte</br>
+    /// Reads a native-endian [`u16`] from the byte array, advancing the readers forward by 2 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u16_ne(&mut self) -> u16 {
@@ -174,7 +175,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`u32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a native-endian [`u32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u32_ne(&mut self) -> u32 {
@@ -192,7 +193,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`u64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a native-endian [`u64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u64_ne(&mut self) -> u64 {
@@ -210,7 +211,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`u128`] from the byte array, advancing the readers forward by 16 bytes</br>
+    /// Reads a native-endian [`u128`] from the byte array, advancing the readers forward by 16 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u128_ne(&mut self) -> u128 {
@@ -228,7 +229,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian unsigned native-endian usize from the byte array, advancing the readers forward by [`size_of::<usize>()`] bytes</br>
+    /// Reads a native-endian unsigned native-endian usize from the byte array, advancing the readers forward by [`size_of::<usize>()`] bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_usize_ne(&mut self) -> usize {
@@ -246,7 +247,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`i8`] from the byte array, advancing the readers forward by 1 byte</br>
+    /// Reads a native-endian [`i8`] from the byte array, advancing the readers forward by 1 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i8_ne(&mut self) -> i8 {
@@ -264,7 +265,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`i16`] from the byte array, advancing the readers forward by 2 bytes</br>
+    /// Reads a native-endian [`i16`] from the byte array, advancing the readers forward by 2 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i16_ne(&mut self) -> i16 {
@@ -282,7 +283,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`i32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a native-endian [`i32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i32_ne(&mut self) -> i32 {
@@ -300,7 +301,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`i64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a native-endian [`i64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i64_ne(&mut self) -> i64 {
@@ -318,7 +319,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`i128`] from the byte array, advancing the readers forward by 16 bytes</br>
+    /// Reads a native-endian [`i128`] from the byte array, advancing the readers forward by 16 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i128_ne(&mut self) -> i128 {
@@ -336,7 +337,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`isize`] from the byte array, advancing the readers forward by [`size_of::<isize>()`] bytes</br>
+    /// Reads a native-endian [`isize`] from the byte array, advancing the readers forward by [`size_of::<isize>()`] bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_isize_ne(&mut self) -> isize {
@@ -355,7 +356,7 @@ pub trait NativeEndianByteReader: ByteReader {
     }
 
     #[cfg(feature = "half")]
-    /// Reads a native-endian [`f16`] from the byte array, advancing the readers forward by 2 bytes</br>
+    /// Reads a native-endian [`struct@f16`] from the byte array, advancing the readers forward by 2 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f16_ne(&mut self) -> f16 {
@@ -373,7 +374,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`f32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a native-endian [`f32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f32_ne(&mut self) -> f32 {
@@ -391,7 +392,7 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a native-endian [`f64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a native-endian [`f64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f64_ne(&mut self) -> f64 {
@@ -409,8 +410,11 @@ pub trait NativeEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a custom number of bytes from the byte array, advancing the readers forward by the specified [`byte_size`] of bytes</br>
+    /// Reads a custom number of bytes from the byte array, advancing the readers forward by the specified `byte_size` of bytes<br/>
     /// Panics if there is not enough space
+    ///
+    /// Needs the `alloc` feature (on by default, through `std`).
+    #[cfg(feature = "alloc")]
     #[inline(always)]
     fn read_n_ne(&mut self, byte_size: usize) -> Vec<u8> {
         let byte_array = self.byte_array();
@@ -427,7 +431,7 @@ pub trait NativeEndianByteReader: ByteReader {
     }
 
     /// Reads a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
-    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in native-endian byte order, advancing past it.
+    /// declared with `#[shape]` or [`shape_struct!`](crate::shape_struct!)) in native-endian byte order, advancing past it.
     /// The bytes may have any alignment.<br/>
     /// Panics if there is not enough space
     #[inline(always)]
@@ -442,6 +446,9 @@ pub trait NativeEndianByteReader: ByteReader {
     /// Reads `count` [`Shape`](crate::shape::Shape)s in native-endian byte order into a vector,
     /// advancing past them.<br/>
     /// Panics if there is not enough space
+    ///
+    /// Needs the `alloc` feature (on by default, through `std`).
+    #[cfg(feature = "alloc")]
     #[inline(always)]
     #[track_caller]
     fn read_shapes_ne<T: crate::shape::Shape>(&mut self, count: usize) -> Vec<T>
@@ -453,7 +460,7 @@ pub trait NativeEndianByteReader: ByteReader {
 }
 
 pub trait LittleEndianByteReader: ByteReader {
-    /// Reads a little-endian [`u8`] from the byte array, advancing the readers forward by 1 byte</br>
+    /// Reads a little-endian [`u8`] from the byte array, advancing the readers forward by 1 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u8_le(&mut self) -> u8 {
@@ -471,7 +478,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`u16`] from the byte array, advancing the readers forward by 2 byte</br>
+    /// Reads a little-endian [`u16`] from the byte array, advancing the readers forward by 2 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u16_le(&mut self) -> u16 {
@@ -489,7 +496,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`u32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a little-endian [`u32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u32_le(&mut self) -> u32 {
@@ -507,7 +514,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`u64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a little-endian [`u64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u64_le(&mut self) -> u64 {
@@ -525,7 +532,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`u128`] from the byte array, advancing the readers forward by 16 bytes</br>
+    /// Reads a little-endian [`u128`] from the byte array, advancing the readers forward by 16 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u128_le(&mut self) -> u128 {
@@ -543,7 +550,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian unsigned little-endian usize from the byte array, advancing the readers forward by [`size_of::<usize>()`] bytes</br>
+    /// Reads a little-endian unsigned little-endian usize from the byte array, advancing the readers forward by [`size_of::<usize>()`] bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_usize_le(&mut self) -> usize {
@@ -561,7 +568,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`i8`] from the byte array, advancing the readers forward by 1 byte</br>
+    /// Reads a little-endian [`i8`] from the byte array, advancing the readers forward by 1 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i8_le(&mut self) -> i8 {
@@ -579,7 +586,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`i16`] from the byte array, advancing the readers forward by 2 bytes</br>
+    /// Reads a little-endian [`i16`] from the byte array, advancing the readers forward by 2 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i16_le(&mut self) -> i16 {
@@ -597,7 +604,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`i32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a little-endian [`i32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i32_le(&mut self) -> i32 {
@@ -615,7 +622,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`i64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a little-endian [`i64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i64_le(&mut self) -> i64 {
@@ -633,7 +640,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`i128`] from the byte array, advancing the readers forward by 16 bytes</br>
+    /// Reads a little-endian [`i128`] from the byte array, advancing the readers forward by 16 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i128_le(&mut self) -> i128 {
@@ -651,7 +658,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`isize`] from the byte array, advancing the readers forward by [`size_of::<isize>()`] bytes</br>
+    /// Reads a little-endian [`isize`] from the byte array, advancing the readers forward by [`size_of::<isize>()`] bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_isize_le(&mut self) -> isize {
@@ -670,7 +677,7 @@ pub trait LittleEndianByteReader: ByteReader {
     }
 
     #[cfg(feature = "half")]
-    /// Reads a little-endian [`f16`] from the byte array, advancing the readers forward by 2 bytes</br>
+    /// Reads a little-endian [`struct@f16`] from the byte array, advancing the readers forward by 2 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f16_le(&mut self) -> f16 {
@@ -688,7 +695,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`f32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a little-endian [`f32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f32_le(&mut self) -> f32 {
@@ -706,7 +713,7 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a little-endian [`f64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a little-endian [`f64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f64_le(&mut self) -> f64 {
@@ -724,8 +731,11 @@ pub trait LittleEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a custom number of bytes from the byte array, advancing the readers forward by the specified [`byte_size`] of bytes</br>
+    /// Reads a custom number of bytes from the byte array, advancing the readers forward by the specified `byte_size` of bytes<br/>
     /// Panics if there is not enough space
+    ///
+    /// Needs the `alloc` feature (on by default, through `std`).
+    #[cfg(feature = "alloc")]
     #[inline(always)]
     fn read_n_le(&mut self, byte_size: usize) -> Vec<u8> {
         let byte_array = self.byte_array();
@@ -742,7 +752,7 @@ pub trait LittleEndianByteReader: ByteReader {
     }
 
     /// Reads a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
-    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in little-endian byte order, advancing past it.
+    /// declared with `#[shape]` or [`shape_struct!`](crate::shape_struct!)) in little-endian byte order, advancing past it.
     /// The bytes may have any alignment.<br/>
     /// Panics if there is not enough space
     #[inline(always)]
@@ -757,6 +767,9 @@ pub trait LittleEndianByteReader: ByteReader {
     /// Reads `count` [`Shape`](crate::shape::Shape)s in little-endian byte order into a vector,
     /// advancing past them.<br/>
     /// Panics if there is not enough space
+    ///
+    /// Needs the `alloc` feature (on by default, through `std`).
+    #[cfg(feature = "alloc")]
     #[inline(always)]
     #[track_caller]
     fn read_shapes_le<T: crate::shape::Shape>(&mut self, count: usize) -> Vec<T>
@@ -768,7 +781,7 @@ pub trait LittleEndianByteReader: ByteReader {
 }
 
 pub trait BigEndianByteReader: ByteReader {
-    /// Reads a big-endian [`u8`] from the byte array, advancing the readers forward by 1 byte</br>
+    /// Reads a big-endian [`u8`] from the byte array, advancing the readers forward by 1 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u8_be(&mut self) -> u8 {
@@ -786,7 +799,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`u16`] from the byte array, advancing the readers forward by 2 byte</br>
+    /// Reads a big-endian [`u16`] from the byte array, advancing the readers forward by 2 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u16_be(&mut self) -> u16 {
@@ -804,7 +817,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`u32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a big-endian [`u32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u32_be(&mut self) -> u32 {
@@ -822,7 +835,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`u64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a big-endian [`u64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u64_be(&mut self) -> u64 {
@@ -840,7 +853,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`u128`] from the byte array, advancing the readers forward by 16 bytes</br>
+    /// Reads a big-endian [`u128`] from the byte array, advancing the readers forward by 16 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_u128_be(&mut self) -> u128 {
@@ -858,7 +871,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian unsigned big-endian usize from the byte array, advancing the readers forward by [`size_of::<usize>()`] bytes</br>
+    /// Reads a big-endian unsigned big-endian usize from the byte array, advancing the readers forward by [`size_of::<usize>()`] bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_usize_be(&mut self) -> usize {
@@ -876,7 +889,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`i8`] from the byte array, advancing the readers forward by 1 byte</br>
+    /// Reads a big-endian [`i8`] from the byte array, advancing the readers forward by 1 byte<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i8_be(&mut self) -> i8 {
@@ -894,7 +907,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`i16`] from the byte array, advancing the readers forward by 2 bytes</br>
+    /// Reads a big-endian [`i16`] from the byte array, advancing the readers forward by 2 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i16_be(&mut self) -> i16 {
@@ -912,7 +925,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`i32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a big-endian [`i32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i32_be(&mut self) -> i32 {
@@ -930,7 +943,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`i64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a big-endian [`i64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i64_be(&mut self) -> i64 {
@@ -948,7 +961,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`i128`] from the byte array, advancing the readers forward by 16 bytes</br>
+    /// Reads a big-endian [`i128`] from the byte array, advancing the readers forward by 16 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_i128_be(&mut self) -> i128 {
@@ -966,7 +979,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`isize`] from the byte array, advancing the readers forward by [`size_of::<isize>()`] bytes</br>
+    /// Reads a big-endian [`isize`] from the byte array, advancing the readers forward by [`size_of::<isize>()`] bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_isize_be(&mut self) -> isize {
@@ -985,7 +998,7 @@ pub trait BigEndianByteReader: ByteReader {
     }
 
     #[cfg(feature = "half")]
-    /// Reads a big-endian [`f16`] from the byte array, advancing the readers forward by 2 bytes</br>
+    /// Reads a big-endian [`struct@f16`] from the byte array, advancing the readers forward by 2 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f16_be(&mut self) -> f16 {
@@ -1003,7 +1016,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`f32`] from the byte array, advancing the readers forward by 4 bytes</br>
+    /// Reads a big-endian [`f32`] from the byte array, advancing the readers forward by 4 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f32_be(&mut self) -> f32 {
@@ -1021,7 +1034,7 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a big-endian [`f64`] from the byte array, advancing the readers forward by 8 bytes</br>
+    /// Reads a big-endian [`f64`] from the byte array, advancing the readers forward by 8 bytes<br/>
     /// Panics if there is not enough space
     #[inline(always)]
     fn read_f64_be(&mut self) -> f64 {
@@ -1039,8 +1052,11 @@ pub trait BigEndianByteReader: ByteReader {
         }
     }
 
-    /// Reads a custom number of bytes from the byte array, advancing the readers forward by the specified [`byte_size`] of bytes</br>
+    /// Reads a custom number of bytes from the byte array, advancing the readers forward by the specified `byte_size` of bytes<br/>
     /// Panics if there is not enough space
+    ///
+    /// Needs the `alloc` feature (on by default, through `std`).
+    #[cfg(feature = "alloc")]
     #[inline(always)]
     fn read_n_be(&mut self, byte_size: usize) -> Vec<u8> {
         let byte_array = self.byte_array();
@@ -1057,7 +1073,7 @@ pub trait BigEndianByteReader: ByteReader {
     }
 
     /// Reads a [`Shape`](crate::shape::Shape) (a number, an array of shapes, or a struct
-    /// declared with [`#[shape]`](crate::shape) or [`shape_struct!`](crate::shape_struct!)) in big-endian byte order, advancing past it.
+    /// declared with `#[shape]` or [`shape_struct!`](crate::shape_struct!)) in big-endian byte order, advancing past it.
     /// The bytes may have any alignment.<br/>
     /// Panics if there is not enough space
     #[inline(always)]
@@ -1072,6 +1088,9 @@ pub trait BigEndianByteReader: ByteReader {
     /// Reads `count` [`Shape`](crate::shape::Shape)s in big-endian byte order into a vector,
     /// advancing past them.<br/>
     /// Panics if there is not enough space
+    ///
+    /// Needs the `alloc` feature (on by default, through `std`).
+    #[cfg(feature = "alloc")]
     #[inline(always)]
     #[track_caller]
     fn read_shapes_be<T: crate::shape::Shape>(&mut self, count: usize) -> Vec<T>
