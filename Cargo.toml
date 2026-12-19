@@ -1,6 +1,6 @@
 [package]
 name = "hyper_byte"
-version = "0.8.1"
+version = "0.9.0"
 license = "MIT"
 authors = ["EasternGamer"]
 edition = "2024"
@@ -23,7 +23,7 @@ debug = true
 members = ["derive"]
 
 [dependencies]
-hyper_byte_derive = { version = "=0.8.0", path = "derive", optional = true }
+hyper_byte_derive = { version = "=0.9.0", path = "derive", optional = true }
 half = { version = "2.7.1", optional = true }
 tokio = { version = "1.54.2", features = ["io-util"],  optional = true }
 

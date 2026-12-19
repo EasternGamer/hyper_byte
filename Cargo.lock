@@ -33,7 +33,7 @@ dependencies = [
 
 [[package]]
 name = "hyper_byte"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "half",
  "hyper_byte_derive",
@@ -42,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "hyper_byte_derive"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "hyper_byte",
  "proc-macro2",

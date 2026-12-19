@@ -240,7 +240,7 @@ use hyper_byte::writer::FastByteWriter;
 use hyper_byte::writers::traits::LittleEndianByteWriter;
 use hyper_byte::shape;
 
-#[shape] // hyper_byte = { version = "0.8", features = ["derive"] }
+#[shape] // hyper_byte = { version = "0.9", features = ["derive"] }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Header {
     pub magic: [u8; 4],

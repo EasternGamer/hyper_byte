@@ -110,13 +110,13 @@ impl<'reader> NetworkReader<'reader> {
 ///
 /// # Examples
 /// ```
-/// use hyper_byte::reader::NetworkReader;
-/// use hyper_byte::readers::traits::BigEndianByteReader;
+/// use hyper_byte::reader::LittleReader;
+/// use hyper_byte::readers::traits::LittleEndianByteReader;
 ///
 /// let slice = [0u8; 32];
-/// let mut readers = NetworkReader::new(&slice);
-/// let x = readers.read_f64_be();
-/// let y = readers.read_f64_be();
+/// let mut readers = LittleReader::new(&slice);
+/// let x = readers.read_f64_le();
+/// let y = readers.read_f64_le();
 /// ```
 pub struct LittleReader<'reader> {
     byte_array: &'reader [u8],
@@ -190,23 +190,23 @@ impl ByteReader for NativeReader<'_> {
 
 impl NativeEndianByteReader for NativeReader<'_> {}
 
-    impl<'reader> NativeReader<'reader> {
-        /// Cheap byte readers, which does not hold your hand. If you mess up, it will panic.
-        ///
-        /// # Examples
-        /// ```
-        /// use hyper_byte::reader::LittleReader;
-        /// use hyper_byte::readers::traits::LittleEndianByteReader;
-        ///
-        /// let slice = [0u8; 32];
-        /// let mut readers = LittleReader::new(&slice);
-        /// let x = readers.read_f64_le();
-        /// let y = readers.read_f64_le();
-        /// ```
-        pub const fn new(byte_array: &'reader [u8]) -> Self {
-            Self { byte_array }
-        }
+impl<'reader> NativeReader<'reader> {
+    /// Cheap byte readers, which does not hold your hand. If you mess up, it will panic.
+    ///
+    /// # Examples
+    /// ```
+    /// use hyper_byte::reader::NativeReader;
+    /// use hyper_byte::readers::traits::NativeEndianByteReader;
+    ///
+    /// let slice = [0u8; 32];
+    /// let mut readers = NativeReader::new(&slice);
+    /// let x = readers.read_f64_ne();
+    /// let y = readers.read_f64_ne();
+    /// ```
+    pub const fn new(byte_array: &'reader [u8]) -> Self {
+        Self { byte_array }
     }
+}
 
 macro_rules! zero_copy_views {
     ($($reader:ident),*) => {$(

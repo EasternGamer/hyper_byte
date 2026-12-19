@@ -263,7 +263,7 @@ pub unsafe fn read_usize_be(bytes: &[u8]) -> usize {
 ///
 /// let slice = [0u8; 16];
 /// // PERFECTLY SAFE
-/// let first_value = unsafe { read_i8_be(&slice[0..2]) };
+/// let first_value = unsafe { read_i8_be(&slice[0..1]) };
 /// // NOT SAFE
 /// let second_value = unsafe { read_i8_be(&slice[9..9]) };
 ///
@@ -805,7 +805,7 @@ pub unsafe fn read_usize_le(bytes: &[u8]) -> usize {
 ///
 /// let slice = [0u8; 16];
 /// // PERFECTLY SAFE
-/// let first_value = unsafe { read_i8_le(&slice[0..2]) };
+/// let first_value = unsafe { read_i8_le(&slice[0..1]) };
 /// // NOT SAFE
 /// let second_value = unsafe { read_i8_le(&slice[9..9]) };
 ///
@@ -990,7 +990,7 @@ pub unsafe fn read_i128_le(bytes: &[u8]) -> i128 {
 /// let second_value = unsafe { read_isize_le(&slice[9..9]) };
 ///
 ///
-/// pub fn read_isize_safe_be(array: &[u8], index: &mut usize) -> isize {
+/// pub fn read_isize_safe_le(array: &[u8], index: &mut usize) -> isize {
 ///     // "SAFE" because even if the array is not of this length,
 ///     // it will still at least panic and not cause undefined behaviour
 ///     let third_value = unsafe { read_isize_le(&array[*index..(*index+size_of::<isize>())]) };
@@ -1114,7 +1114,7 @@ pub unsafe fn read_f64_le(bytes: &[u8]) -> f64 {
     unsafe { f64::from_le_bytes(*(bytes.as_ptr() as *const [u8; 8])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 8-bit integer using little-endianness.
+/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 8-bit integer using native-endianness.
 /// # Safety
 /// To make it safe and does not cause memory errors, you must ensure the input has at least 1 byte prior to calling this.
 /// # Arguments
@@ -1150,7 +1150,7 @@ pub unsafe fn read_u8_ne(bytes: &[u8]) -> u8 {
     unsafe { u8::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 1])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 16-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 16-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 2 bytes prior to calling this.
 /// # Arguments
@@ -1186,7 +1186,7 @@ pub unsafe fn read_u16_ne(bytes: &[u8]) -> u16 {
     unsafe { u16::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 2])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 32-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 32-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 4 bytes prior to calling this.
 /// # Arguments
@@ -1222,7 +1222,7 @@ pub unsafe fn read_u32_ne(bytes: &[u8]) -> u32 {
     unsafe { u32::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 4])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 64-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 64-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 8 bytes prior to calling this.
 /// # Arguments
@@ -1258,7 +1258,7 @@ pub unsafe fn read_u64_ne(bytes: &[u8]) -> u64 {
     unsafe { u64::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 8])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 128-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into an unsigned 128-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 16 bytes prior to calling this.
 /// # Arguments
@@ -1294,7 +1294,7 @@ pub unsafe fn read_u128_ne(bytes: &[u8]) -> u128 {
     unsafe { u128::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 16])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into an usize integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into an usize integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least usize'd bytes prior to calling this.
 /// # Arguments
@@ -1330,7 +1330,7 @@ pub unsafe fn read_usize_ne(bytes: &[u8]) -> usize {
     unsafe { usize::from_ne_bytes(*(bytes.as_ptr() as *const [u8; size_of::<usize>()])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into a signed 8-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a signed 8-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 1 byte prior to calling this.
 /// # Arguments
@@ -1347,7 +1347,7 @@ pub unsafe fn read_usize_ne(bytes: &[u8]) -> usize {
 ///
 /// let slice = [0u8; 16];
 /// // PERFECTLY SAFE
-/// let first_value = unsafe { read_i8_ne(&slice[0..2]) };
+/// let first_value = unsafe { read_i8_ne(&slice[0..1]) };
 /// // NOT SAFE
 /// let second_value = unsafe { read_i8_ne(&slice[9..9]) };
 ///
@@ -1366,7 +1366,7 @@ pub unsafe fn read_i8_ne(bytes: &[u8]) -> i8 {
     unsafe { i8::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 1])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into a signed 16-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a signed 16-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 2 bytes prior to calling this.
 /// # Arguments
@@ -1402,7 +1402,7 @@ pub unsafe fn read_i16_ne(bytes: &[u8]) -> i16 {
     unsafe { i16::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 2])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into a signed 32-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a signed 32-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 4 bytes prior to calling this.
 /// # Arguments
@@ -1438,7 +1438,7 @@ pub unsafe fn read_i32_ne(bytes: &[u8]) -> i32 {
     unsafe { i32::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 4])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into a signed 64-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a signed 64-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 8 bytes prior to calling this.
 /// # Arguments
@@ -1474,7 +1474,7 @@ pub unsafe fn read_i64_ne(bytes: &[u8]) -> i64 {
     unsafe { i64::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 8])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into a signed 128-bit integer using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a signed 128-bit integer using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 16 bytes prior to calling this.
 /// # Arguments
@@ -1532,7 +1532,7 @@ pub unsafe fn read_i128_ne(bytes: &[u8]) -> i128 {
 /// let second_value = unsafe { read_isize_ne(&slice[9..9]) };
 ///
 ///
-/// pub fn read_isize_safe_be(array: &[u8], index: &mut usize) -> isize {
+/// pub fn read_isize_safe_ne(array: &[u8], index: &mut usize) -> isize {
 ///     // "SAFE" because even if the array is not of this length,
 ///     // it will still at least panic and not cause undefined behaviour
 ///     let third_value = unsafe { read_isize_ne(&array[*index..(*index+size_of::<isize>())]) };
@@ -1547,7 +1547,7 @@ pub unsafe fn read_isize_ne(bytes: &[u8]) -> isize {
 }
 
 #[cfg(feature = "half")]
-/// Unsafe, near zero cost transmutation of a byte array slice into a 16-bit floating point using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a 16-bit floating point using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 2 bytes prior to calling this.
 /// # Arguments
@@ -1584,7 +1584,7 @@ pub unsafe fn read_f16_ne(bytes: &[u8]) -> f16 {
     unsafe { f16::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 2])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into a 32-bit floating point using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a 32-bit floating point using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 4 bytes prior to calling this.
 /// # Arguments
@@ -1620,7 +1620,7 @@ pub unsafe fn read_f32_ne(bytes: &[u8]) -> f32 {
     unsafe { f32::from_ne_bytes(*(bytes.as_ptr() as *const [u8; 4])) }
 }
 
-/// Unsafe, near zero cost transmutation of a byte array slice into a 64-bit floating point using little-endianness.<br/>
+/// Unsafe, near zero cost transmutation of a byte array slice into a 64-bit floating point using native-endianness.<br/>
 /// # Safety
 /// To make it "safe" and does not cause memory errors, you must ensure the input has at least 8 bytes prior to calling this.
 /// # Arguments
